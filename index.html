@@ -369,7 +369,7 @@ let tAj;function ajuda(){const a=$('#ajuda');a.textContent=AJ[modo];a.style.opac
 function muda(v,d){const antes=modo;modo=v;document.body.className=v;for(const b of document.querySelectorAll('#vistas button'))b.setAttribute('aria-pressed',b.dataset.v===v);
  $('#lcorte').style.display=v==='maquete'?'':'none';destino=null;
  if(v==='maquete'){marca(null);ir(casa())}else if(v==='planta'){marca(null);ir(planta())}else{d=d||DIV[0];marca(d);ir(em(d),1100);visita.abre(d.id)}if(antes!==v)ajuda()}
-function vaiPara(d){if(modo==='passear'){marca(d);visita.vai(d.id)}else if(modo==='planta')muda('passear',d);else if(atual===d)muda('passear',d);else{marca(d);ir({...casa(),x:d.c[0],z:d.c[1],d:estreito()?13:9,pitch:56})}}
+function vaiPara(d){if(modo==='passear'){marca(d);visita.abre(d.id)}else if(modo==='planta')muda('passear',d);else if(atual===d)muda('passear',d);else{marca(d);ir({...casa(),x:d.c[0],z:d.c[1],d:estreito()?13:9,pitch:56})}}
 for(const b of document.querySelectorAll('#vistas button'))b.onclick=()=>muda(b.dataset.v);
 $('#mobilia').onchange=e=>{mob=e.target.checked;sombraSuja=true;pede()};
 $('#corte').onchange=e=>{cortar=e.target.checked;ir({...(anim?anim.b:cam),corte:cortar?1.25:2.75},600)};
@@ -438,7 +438,7 @@ void main(){vec2 p=(q*2.-1.)*t;vec3 d=F+R*p.x+U*p.y;vec3 c=le(a,d+G*m*.55);if(m>
  const tg=()=>{const a=tela.clientWidth/tela.clientHeight,v=a>1?Math.tan(fov*rad/2)/Math.max(1,a/1.5):Math.tan(fov*rad/2);return[v*a,v]};
  function pinta(t){ped=false;const w=Math.round(tela.clientWidth*Math.min(devicePixelRatio||1,2)),h=Math.round(tela.clientHeight*Math.min(devicePixelRatio||1,2));if(tela.width!==w||tela.height!==h){tela.width=w;tela.height=h}
   const A=tex[onde]?.pronta;if(!A)return;if(!dedo&&Math.abs(vx)>.02){yaw+=vx;vx*=.92;pede2()}
-  let m=0,G=[0,0,0],B=A;if(salto){m=Math.min(1,(t-salto.t0)/salto.ms);B=tex[salto.id].pronta;G=salto.g;yaw=salto.y0+(salto.y1-salto.y0)*suave(m);pitch=salto.p0+((N[salto.id].i||12)-salto.p0)*suave(m)}
+  let m=0,G=[0,0,0],B=A;if(salto){m=Math.min(1,(t-salto.t0)/salto.ms);B=tex[salto.id].pronta;G=salto.g}
   const E=eix();g.viewport(0,0,w,h);g.useProgram(P.p);g.bindVertexArray(vao);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,A);g.uniform1i(P.u.a,0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,B);g.uniform1i(P.u.b,1);
   g.uniform1f(P.u.m,suave(m));g.uniform3fv(P.u.F,E.F);g.uniform3fv(P.u.R,E.R);g.uniform3fv(P.u.U,E.U);g.uniform3fv(P.u.G,G);g.uniform2fv(P.u.t,tg());g.drawArrays(g.TRIANGLES,0,3);
   if(salto){if(m>=1){chega(salto.id);salto=null}pede2()}circulos(E)}
@@ -452,7 +452,7 @@ void main(){vec2 p=(q*2.-1.)*t;vec3 d=F+R*p.x+U*p.y;vec3 c=le(a,d+G*m*.55);if(m>
  let pedida=null;async function traz(id){pedida=id;const e=$('#espera');if(tex[id]?.pronta){e.style.display='none';return true}e.textContent='A abrir a fotografia…';e.style.display='grid';try{await carrega(id)}catch{if(pedida===id)e.textContent='A fotografia não abriu. Vê a ligação à internet e toca outra vez na divisão.';return false}if(pedida!==id)return false;e.style.display='none';return true}
  async function abre(id){if(N[id]){if(!await traz(id))return;salto=null;yaw=N[id].y;pitch=N[id].i||12;vx=0;chega(id);tela.focus({preventScroll:true})}}
  async function vai(id){if(salto||id===onde)return;const perto=N[onde].l.find(l=>l[0]===id);if(!perto)return abre(id);if(!await traz(id)||salto)return;const a=N[onde].p,b=N[id].p,l=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  let y1=N[id].y;y1=yaw+(((y1-yaw)%360+540)%360-180);salto={id,t0:performance.now(),ms:calmo?1:1100,g:[(b[0]-a[0])/l,0,(b[1]-a[1])/l],y0:yaw,y1,p0:pitch};vx=0;pede2()}
+  salto={id,t0:performance.now(),ms:calmo?1:1100,g:[(b[0]-a[0])/l,0,(b[1]-a[1])/l]};vx=0;pede2()}
  let dedo=null,pin=0;const ds=new Map();
  tela.onpointerdown=e=>{tela.setPointerCapture(e.pointerId);ds.set(e.pointerId,[e.clientX,e.clientY]);dedo=[e.clientX,e.clientY];vx=0;pin=0};
  tela.onpointermove=e=>{if(!ds.has(e.pointerId)||salto)return;ds.set(e.pointerId,[e.clientX,e.clientY]);if(ds.size>1){const[p,q]=[...ds.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pin)lente(pin/d);pin=d;dedo=[e.clientX,e.clientY];return}
