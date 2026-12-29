@@ -19,7 +19,7 @@ button:focus-visible{outline:2px solid var(--ripado);outline-offset:2px}
 #divisoes button{display:flex;justify-content:space-between;width:100%;padding:7px 0 7px 12px;text-align:left;
   border-left:2px solid var(--linha);text-shadow:0 1px 6px #0009}
 #divisoes button span{white-space:nowrap}#divisoes button span+span{color:var(--nevoa);font-variant-numeric:tabular-nums}
-#divisoes button:hover{border-color:var(--nevoa)}
+#divisoes button:hover,#divisoes .alvo{border-color:var(--ripado)}
 #divisoes button[aria-current=true]{border-color:var(--ripado);color:var(--ripado)}
 .passear #divisoes button span+span{color:#e3eaea}
 .passear #divisoes{background:#18262ccc;padding:10px 14px 10px 10px;left:18px;top:18px;width:240px}
@@ -322,7 +322,7 @@ const LAMP=[[6.1,2.35,10.5,4.5,7.6,7.75,13.4],[6.45,2.45,3.6,5.3,1.1,7.75,5.7],[
 const rad=Math.PI/180;let W=1,H=1,modo='maquete',mob=true,cortar=false,sujo=true,sombraSuja=true,anim=null;
 const estreito=()=>W/H<.9;
 const casa=()=>({x:estreito()?4.35:4.1,y:.4,z:estreito()?7.4:9.1,yaw:-38,pitch:50,d:estreito()?37:27.5,fov:38,corte:cortar?1.25:2.75,dentro:0});
-const planta=()=>({x:4.35,y:0,z:estreito()?7.4:8.3,yaw:0,pitch:89.99,d:Math.max(18.6,10.6/(W/H))/2/Math.tan(4.5*rad),fov:9,corte:1.25,dentro:0});
+const planta=()=>({x:4.35,y:0,z:estreito()?8.6:8.3,yaw:0,pitch:89.99,d:Math.max(estreito()?19.6:18.6,10.6/(W/H))/2/Math.tan(4.5*rad),fov:9,corte:1.25,dentro:0});
 const em=d=>({x:d.olho[0],y:1.6,z:d.olho[1],yaw:d.yaw,pitch:d.pitch,d:0,fov:estreito()?82:66,corte:2.75,dentro:1});
 let cam={...casa(),corte:0};
 const suave=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -356,12 +356,12 @@ for(const d of DIV){const b=document.createElement('button');b.innerHTML=`<span>
  const r=document.createElement('div');r.className='rotulo';r.innerHTML=`${d.nome}${d.dim?`<small>${d.dim} m</small>`:''}`;d.r=r;$('#rotulos').append(r)}
 function rotula(){if(modo!=='planta')return;const q=cv.getBoundingClientRect();for(const d of DIV){const[x,y]=projeta(d.c[0],1.25,d.c[1]);d.r.style.left=(x*.5+.5)*q.width+'px';d.r.style.top=(.5-y*.5)*q.height+'px'}}
 function marca(d){atual=d;for(const k of DIV)k.b.setAttribute('aria-current',k===d)}
-const AJ={maquete:'Arrasta para rodar, roda do rato para aproximar',planta:'',passear:'Arrasta para olhar em volta, clica num círculo para ir até lá'};
+const AJ={maquete:'Arrasta para rodar, toca numa divisão para entrar',planta:'Toca numa divisão para entrar',passear:'Arrasta para olhar em volta, clica num círculo para ir até lá'};
 let tAj;function ajuda(){const a=$('#ajuda');a.textContent=AJ[modo];a.style.opacity=1;clearTimeout(tAj);tAj=setTimeout(()=>a.style.opacity=0,6000)}
 function muda(v,d){const antes=modo;modo=v;document.body.className=v;for(const b of document.querySelectorAll('#vistas button'))b.setAttribute('aria-pressed',b.dataset.v===v);
  $('#lcorte').style.display=v==='maquete'?'':'none';destino=null;
  if(v==='maquete'){marca(null);ir(casa())}else if(v==='planta'){marca(null);ir(planta())}else{d=d||DIV[0];marca(d);anim=null;visita.abre(d.id)}if(antes!==v)ajuda()}
-function vaiPara(d){if(modo==='passear'){marca(d);visita.abre(d.id)}else if(modo==='planta')muda('passear',d);else if(atual===d)muda('passear',d);else{marca(d);ir({...casa(),x:d.c[0],z:d.c[1],d:estreito()?13:9,pitch:56})}}
+function vaiPara(d){if(modo==='passear'){marca(d);visita.abre(d.id)}else muda('passear',d)}
 for(const b of document.querySelectorAll('#vistas button'))b.onclick=()=>muda(b.dataset.v);
 $('#mobilia').onchange=e=>{mob=e.target.checked;sombraSuja=true;pede()};
 $('#corte').onchange=e=>{cortar=e.target.checked;ir({...(anim?anim.b:cam),corte:cortar?1.25:2.75},600)};
@@ -371,18 +371,23 @@ function anda(dx,dz){const preso=!livre(cam.x,cam.z);let m=false;if(preso||livre
  cam.x=Math.max(.2,Math.min(8.7,cam.x));cam.z=Math.max(.3,Math.min(14.2,cam.z));return m}
 const CX={sala:[4.55,7.65,7.725,13.4],varanda:[4.55,13.4,8.83,14.4],varanda2:[7.925,11,8.83,14.4],cozinha:[2.975,.25,5.175,4.8],quarto1:[5.325,.1,7.725,5.7],quarto2:[.07,.25,2.825,4.3],banho:[6.1,5.8,7.725,8.1],hall:[1.97,4.35,6.1,7.6]};
 function ondeEstou(){for(const k in CX){const c=CX[k];if(cam.x>=c[0]&&cam.x<=c[2]&&cam.z>=c[1]&&cam.z<=c[3]){const d=DIV.find(d=>d.id===k.replace('2','')&&k!=='quarto2'||d.id===k);if(d!==atual)marca(d);return}}}
+/* divisão que se vê num ponto do ecrã: segue o olhar desde o topo das paredes até ao chão */
+function divisaoEm(cx,cy){if(!ult)return null;const X=cx/cv.clientWidth*2-1,Y=1-cy/cv.clientHeight*2,{E,t,e}=ult,d=E.f.map((v,i)=>v+E.r[i]*X*t*W/H+E.u[i]*Y*t);if(d[1]>-.02)return null;
+ for(let y=Math.min(cam.corte,ALTURA);y>=0;y-=.04){const s=(y-e[1])/d[1],x=e[0]+d[0]*s,z=e[2]+d[2]*s;for(const k in CX){const c=CX[k];if(x>=c[0]&&x<=c[2]&&z>=c[1]&&z<=c[3]){const id=k==='varanda2'?'varanda':k;return DIV.find(q=>q.id===id)}}}return null}
 const tec={},NT={ArrowUp:'f',KeyW:'f',ArrowDown:'t',KeyS:'t',ArrowLeft:'e',ArrowRight:'d',KeyA:'l',KeyD:'r'};let destino=null;
 addEventListener('keydown',e=>{if(modo==='passear')visita.tecla(e)});
 addEventListener('keyup',e=>{const k=NT[e.code];if(k)tec[k]=0});addEventListener('blur',()=>{for(const k in tec)tec[k]=0});
-const dedos=new Map();let mexeu=0,pinca=0;
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dedos.set(e.pointerId,[e.clientX,e.clientY]);mexeu=0;pinca=0};
-cv.onpointermove=e=>{const a=dedos.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];mexeu+=Math.abs(dx)+Math.abs(dy);dedos.set(e.pointerId,[e.clientX,e.clientY]);if(mexeu<4)return;if(anim){cam={...cam};anim=null;if(modo!=='passear')cam.corte=modo==='planta'||cortar?1.25:2.75;else cam={...cam,d:0,y:1.6,dentro:1,corte:2.75,fov:em(DIV[0]).fov};sombraSuja=true}
+const dedos=new Map();let mexeu=0,pinca=0,dois=false;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!dedos.size)dois=false;dedos.set(e.pointerId,[e.clientX,e.clientY]);if(dedos.size>1)dois=true;mexeu=0;pinca=0};
+cv.onpointermove=e=>{const a=dedos.get(e.pointerId);if(!a){if(e.pointerType==='mouse'&&modo!=='passear'){const d=divisaoEm(e.clientX,e.clientY);cv.style.cursor=d?'pointer':'';for(const k of DIV)k.b.classList.toggle('alvo',k===d)}return}const dx=e.clientX-a[0],dy=e.clientY-a[1];mexeu+=Math.abs(dx)+Math.abs(dy);dedos.set(e.pointerId,[e.clientX,e.clientY]);if(mexeu<4)return;if(anim){cam={...cam};anim=null;if(modo!=='passear')cam.corte=modo==='planta'||cortar?1.25:2.75;else cam={...cam,d:0,y:1.6,dentro:1,corte:2.75,fov:em(DIV[0]).fov};sombraSuja=true}
  if(dedos.size===2){const[p,q]=[...dedos.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pinca&&modo!=='passear')zoom(pinca/d);pinca=d;return}
  if(modo==='passear'){const k=cam.fov/cv.clientHeight;cam.yaw-=dx*k;cam.pitch=Math.max(-60,Math.min(70,cam.pitch-dy*k))}
  else if(modo==='planta'||e.buttons&2||e.shiftKey){const k=2*cam.d*Math.tan(cam.fov*rad/2)/cv.clientHeight,E=eixos(),y=cam.yaw*rad;cam.x-=(E.r[0]*dx+Math.sin(y)*-dy)*k;cam.z-=(E.r[2]*dx+Math.cos(y)*dy)*k}
  else{cam.yaw+=dx*.32;cam.pitch=Math.max(8,Math.min(88,cam.pitch+dy*.25))}pede()};
 cv.onpointerup=cv.onpointercancel=e=>{const a=dedos.get(e.pointerId);dedos.delete(e.pointerId);pinca=0;if(!a||mexeu>=4||e.type==='pointercancel'||modo!=='passear'||anim)return;
  const X=e.clientX/cv.clientWidth*2-1,Y=1-e.clientY/cv.clientHeight*2,{E,t}=ult,d=E.f.map((v,i)=>v+E.r[i]*X*t*W/H+E.u[i]*Y*t);if(d[1]>-.05)return;const s=1.6/-d[1];destino=[cam.x+d[0]*s,cam.z+d[2]*s];pede()};
+/* no clique e não ao levantar o dedo: senão o mesmo toque acertava na lista que aparece a seguir por baixo dele */
+cv.onclick=e=>{if(modo==='passear'||dois||mexeu>=(e.pointerType==='mouse'?4:10))return;const d=divisaoEm(e.clientX,e.clientY);if(d){cv.style.cursor='';for(const k of DIV)k.b.classList.remove('alvo');muda('passear',d)}};
 cv.oncontextmenu=e=>e.preventDefault();
 const zoom=k=>{const l=modo==='planta'?[25,170]:[4,46];cam.d=Math.max(l[0],Math.min(l[1],cam.d*k));pede()};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(anim)return;if(modo==='passear'){const y=cam.yaw*rad,s=-Math.sign(e.deltaY)*.18;anda(Math.sin(y)*s,-Math.cos(y)*s);ondeEstou();pede()}else zoom(Math.exp(e.deltaY*.0011))},{passive:false});
