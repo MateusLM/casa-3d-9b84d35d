@@ -360,7 +360,7 @@ const AJ={maquete:'Arrasta para rodar, roda do rato para aproximar',planta:'',pa
 let tAj;function ajuda(){const a=$('#ajuda');a.textContent=AJ[modo];a.style.opacity=1;clearTimeout(tAj);tAj=setTimeout(()=>a.style.opacity=0,6000)}
 function muda(v,d){const antes=modo;modo=v;document.body.className=v;for(const b of document.querySelectorAll('#vistas button'))b.setAttribute('aria-pressed',b.dataset.v===v);
  $('#lcorte').style.display=v==='maquete'?'':'none';destino=null;
- if(v==='maquete'){marca(null);ir(casa())}else if(v==='planta'){marca(null);ir(planta())}else{d=d||DIV[0];marca(d);ir(em(d),1100);visita.abre(d.id)}if(antes!==v)ajuda()}
+ if(v==='maquete'){marca(null);ir(casa())}else if(v==='planta'){marca(null);ir(planta())}else{d=d||DIV[0];marca(d);anim=null;visita.abre(d.id)}if(antes!==v)ajuda()}
 function vaiPara(d){if(modo==='passear'){marca(d);visita.abre(d.id)}else if(modo==='planta')muda('passear',d);else if(atual===d)muda('passear',d);else{marca(d);ir({...casa(),x:d.c[0],z:d.c[1],d:estreito()?13:9,pitch:56})}}
 for(const b of document.querySelectorAll('#vistas button'))b.onclick=()=>muda(b.dataset.v);
 $('#mobilia').onchange=e=>{mob=e.target.checked;sombraSuja=true;pede()};
@@ -396,12 +396,12 @@ function quadro(t){pedido=false;const dt=Math.min(.05,(t-tAnt)/1000||.016);tAnt=
   if(g){cam.yaw+=g*95*dt;pede()}if(a||l){anda((Math.sin(y)*a+Math.cos(y)*l)*v,(-Math.cos(y)*a+Math.sin(y)*l)*v);ondeEstou();pede()}
   if(destino){const dx=destino[0]-cam.x,dz=destino[1]-cam.z,d=Math.hypot(dx,dz),x0=cam.x,z0=cam.z;if(d<.06)destino=null;else{const s=Math.min(d,2.6*dt);anda(dx/d*s,dz/d*s);if(Math.hypot(cam.x-x0,cam.z-z0)<s*.15)destino=null;ondeEstou()}pede()}}
  if(sujo){sujo=false;desenha();if(anim||destino)pede()}}
-function mede(){const r=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*r),h=Math.round(innerHeight*r);if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;if(prof){gl.deleteTexture(prof.t);gl.deleteFramebuffer(prof.fb)}prof=texP(W,H,false);
+function mede(){const r=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:2),w=Math.round(innerWidth*r),h=Math.round(innerHeight*r);if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;if(prof){gl.deleteTexture(prof.t);gl.deleteFramebuffer(prof.fb)}prof=texP(W,H,false);
  if(!anim){if(modo==='planta')cam=planta()}pede()}
 addEventListener('resize',mede);mede();cam={...casa(),corte:.02,yaw:-58};ir(casa(),2000);ajuda();
 
 /* ---------- visita: fotografias a 360 graus calculadas no Blender ---------- */
-const FOTOS={banho:"fotos/banho.webp",corredor:"fotos/corredor.webp",cozinha:"fotos/cozinha.webp",hall:"fotos/hall.webp",quarto1:"fotos/quarto1.webp",quarto1b:"fotos/quarto1b.webp",quarto2:"fotos/quarto2.webp",sala:"fotos/sala.webp",sala2:"fotos/sala2.webp",varanda:"fotos/varanda.webp"};
+const FOTOS={banho:"fotos/banho.webp?0f186d59",corredor:"fotos/corredor.webp?9f46c5c6",cozinha:"fotos/cozinha.webp?54aab8a4",hall:"fotos/hall.webp?2276a62b",quarto1:"fotos/quarto1.webp?0d7ec7bf",quarto1b:"fotos/quarto1b.webp?1cda449d",quarto2:"fotos/quarto2.webp?aea47ad4",sala:"fotos/sala.webp?58ae6457",sala2:"fotos/sala2.webp?7873161b",varanda:"fotos/varanda.webp?04b5a575"},PREVIAS={banho:"fotos/banho-p.webp?0f186d59",corredor:"fotos/corredor-p.webp?9f46c5c6",cozinha:"fotos/cozinha-p.webp?54aab8a4",hall:"fotos/hall-p.webp?2276a62b",quarto1:"fotos/quarto1-p.webp?0d7ec7bf",quarto1b:"fotos/quarto1b-p.webp?1cda449d",quarto2:"fotos/quarto2-p.webp?aea47ad4",sala:"fotos/sala-p.webp?58ae6457",sala2:"fotos/sala2-p.webp?7873161b",varanda:"fotos/varanda-p.webp?04b5a575"};
 const visita=(()=>{
  // posição da câmara, divisão, para onde olhar ao chegar, e ligações [ponto, x, z do círculo no chão]
  const N={
@@ -421,16 +421,25 @@ precision highp float;in vec2 q;out vec4 o;uniform sampler2D a,b;uniform float m
 vec3 le(sampler2D s,vec3 d){d=normalize(d);return texture(s,vec2(.5+atan(d.x,-d.z)/6.2831853,.5-asin(clamp(d.y,-1.,1.))/3.1415927)).rgb;}
 void main(){vec2 p=(q*2.-1.)*t;vec3 d=F+R*p.x+U*p.y;vec3 c=le(a,d+G*m*.55);if(m>0.)c=mix(c,le(b,d-G*(1.-m)*.38),smoothstep(.15,.85,m));o=vec4(c,1.);}`]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(p,h)}
   g.linkProgram(p);const u={};for(const k of['a','b','m','F','R','U','G','t'])u[k]=g.getUniformLocation(p,k);return{p,u}})();
- const tex={},vao=g.createVertexArray(),MAX=Math.min(g.getParameter(g.MAX_TEXTURE_SIZE),matchMedia('(pointer:coarse)').matches?4096:8192);
- function carrega(id){return tex[id]??=(async()=>{const i=new Image();i.src=MAX<=4096&&FOTOS[id].startsWith('fotos/')?FOTOS[id].replace('.webp','-m.webp'):FOTOS[id];await i.decode();let f=i;
-   if(i.width>MAX){f=document.createElement('canvas');f.width=MAX;f.height=MAX/2;f.getContext('2d').drawImage(i,0,0,MAX,MAX/2)}
-   const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,f);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.REPEAT],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);tex[id].pronta=t;return t})().catch(e=>{delete tex[id];throw e})}
+ const tex={},pre={},pedidos={},vao=g.createVertexArray(),TEL=matchMedia('(pointer:coarse)').matches,MAX=Math.min(g.getParameter(g.MAX_TEXTURE_SIZE),TEL?4096:8192);
+ async function textura(url,sinal){const b=await(await fetch(url,{signal:sinal}).then(r=>{if(!r.ok)throw Error(r.status);return r})).blob();let f;
+  if(self.createImageBitmap)f=await createImageBitmap(b);else{f=new Image();f.src=URL.createObjectURL(b);await f.decode();URL.revokeObjectURL(f.src)}
+  if(f.width>MAX){const c=document.createElement('canvas');c.width=MAX;c.height=MAX/2;c.getContext('2d').drawImage(f,0,0,MAX,MAX/2);f=c}
+  const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,f);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.REPEAT],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);f.close?.();return t}
+ const boa=id=>tex[id]||pre[id];
+ /* nítida: um pedido por fotografia, que se pode cancelar */
+ function carrega(id){if(tex[id])return Promise.resolve();if(pedidos[id])return pedidos[id].p;const c=new AbortController(),u=FOTOS[id];
+  const p=textura(MAX<=4096&&u.startsWith('fotos/')?u.replace('.webp','-m.webp'):u,c.signal).then(t=>{tex[id]=t;if(id===onde&&!salto&&pre[id])foco=performance.now();pede2()}).finally(()=>delete pedidos[id]);pedidos[id]={p,c};return p}
+ function leve(id){if(!PREVIAS[id])return carrega(id);if(pre[id])return Promise.resolve();return pedidos['-'+id]?.p||(pedidos['-'+id]={p:textura(PREVIAS[id]).then(t=>{pre[id]=t}).finally(()=>delete pedidos['-'+id])}).p}
+ /* só depois da atual, e uma de cada vez: a que se pediu vem sempre primeiro */
+ async function vizinhas(id){try{await carrega(id);for(const[k]of N[id].l){if(onde!==id)return;await carrega(k)}}catch{}}
+ let foco=0;
  let onde='sala',yaw=180,pitch=6,fov=78,salto=null,ped=false,vx=0,ultT=0;
  const eix=()=>{const y=yaw*rad,p=pitch*rad,cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p);return{F:[sy*cp,-sp,-cy*cp],U:[sy*sp,cp,-cy*sp],R:[cy,0,sy]}};
  const tg=()=>{const a=tela.clientWidth/tela.clientHeight,v=a>1?Math.tan(fov*rad/2)/Math.max(1,a/1.5):Math.tan(fov*rad/2);return[v*a,v]};
  function pinta(t){ped=false;const w=Math.round(tela.clientWidth*Math.min(devicePixelRatio||1,2)),h=Math.round(tela.clientHeight*Math.min(devicePixelRatio||1,2));if(tela.width!==w||tela.height!==h){tela.width=w;tela.height=h}
-  const A=tex[onde]?.pronta;if(!A)return;if(!dedo&&Math.abs(vx)>.02){yaw+=vx;vx*=.92;pede2()}
-  let m=0,G=[0,0,0],B=A;if(salto){m=Math.min(1,(t-salto.t0)/salto.ms);B=tex[salto.id].pronta;G=salto.g}
+  let A=boa(onde);if(!A)return;if(!dedo&&Math.abs(vx)>.02){yaw+=vx;vx*=.92;pede2()}
+  let m=0,G=[0,0,0],B=A;if(salto){m=Math.min(1,(t-salto.t0)/salto.ms);B=boa(salto.id);G=salto.g}else if(foco){m=Math.min(1,(t-foco)/260);if(m>=1||!pre[onde]||!tex[onde]){foco=0;m=0}else{A=pre[onde];B=tex[onde];pede2()}}
   const E=eix();g.viewport(0,0,w,h);g.useProgram(P.p);g.bindVertexArray(vao);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,A);g.uniform1i(P.u.a,0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,B);g.uniform1i(P.u.b,1);
   g.uniform1f(P.u.m,suave(m));g.uniform3fv(P.u.F,E.F);g.uniform3fv(P.u.R,E.R);g.uniform3fv(P.u.U,E.U);g.uniform3fv(P.u.G,G);g.uniform2fv(P.u.t,tg());g.drawArrays(g.TRIANGLES,0,3);
   if(salto){if(m>=1){chega(salto.id);salto=null}pede2()}circulos(E)}
@@ -440,8 +449,8 @@ void main(){vec2 p=(q*2.-1.)*t;vec3 d=F+R*p.x+U*p.y;vec3 c=le(a,d+G*m*.55);if(m>
    b.style.transform=`translate(${(X*.5+.5)*W}px,${(.5-Y*.5)*H}px) scale(${s})`;b.firstChild.style.transform=`scaleY(${ach})`;b.lastChild.style.fontSize=15/s+'px';b.lastChild.style.marginBottom=(-42*(1-ach)+8)+'px'}
   const q=$('#eu');q.setAttribute('transform',`translate(${N[onde].p}) rotate(${yaw})`)}
  function chega(id){onde=id;marca(DIV.find(d=>d.id===N[id].d));const s=$('#saltos');s.textContent='';for(const[k,x,z]of N[id].l){const b=document.createElement('button');b.append(document.createElement('i'),document.createElement('span'));b.lastChild.textContent=N[k].d===N[id].d?(k==='sala2'?'Mais à frente':k==='quarto1b'?'Janela':k==='quarto1'?'Porta':'Continuar'):nome(k);b.setAttribute('aria-label','Ir para '+b.lastChild.textContent);b.pos={x,z};b.onclick=()=>vai(k);s.append(b)}
-  for(const c of $('#mapa').querySelectorAll('circle'))c.setAttribute('fill',c.dataset.id===id?'#d6a468':'#a9bbbd');const perto=new Set([id,...N[id].l.map(l=>l[0])]);for(const k in tex)if(!perto.has(k)&&tex[k].pronta){g.deleteTexture(tex[k].pronta);delete tex[k]}for(const k of perto)carrega(k).catch(()=>{});pede2()}
- let pedida=null;async function traz(id){pedida=id;const e=$('#espera');if(tex[id]?.pronta){e.style.display='none';return true}e.textContent='A abrir a fotografia…';e.style.display='grid';try{await carrega(id)}catch{if(pedida===id)e.textContent='A fotografia não abriu. Vê a ligação à internet e toca outra vez na divisão.';return false}if(pedida!==id)return false;e.style.display='none';return true}
+  for(const c of $('#mapa').querySelectorAll('circle'))c.setAttribute('fill',c.dataset.id===id?'#d6a468':'#a9bbbd');const perto=new Set([id,...N[id].l.map(l=>l[0])]);for(const k in tex)if(!perto.has(k)){g.deleteTexture(tex[k]);delete tex[k]}for(const k in pedidos)if(k[0]!=='-'&&!perto.has(k))pedidos[k].c.abort();vizinhas(id);pede2()}
+ let pedida=null;async function traz(id){pedida=id;const e=$('#espera');if(boa(id)){e.style.display='none';return true}e.textContent='A abrir a fotografia…';e.style.display='grid';try{await Promise.any([leve(id),carrega(id)])}catch{if(pedida===id)e.textContent='A fotografia não abriu. Vê a ligação à internet e toca outra vez na divisão.';return false}if(pedida!==id)return false;e.style.display='none';return true}
  async function abre(id){if(N[id]){if(!await traz(id))return;salto=null;yaw=N[id].y;pitch=N[id].i||12;vx=0;chega(id);tela.focus({preventScroll:true})}}
  async function vai(id){if(salto||id===onde)return;const perto=N[onde].l.find(l=>l[0]===id);if(!perto)return abre(id);if(!await traz(id)||salto)return;const a=N[onde].p,b=N[id].p,l=Math.hypot(b[0]-a[0],b[1]-a[1]);
   salto={id,t0:performance.now(),ms:calmo?1:1100,g:[(b[0]-a[0])/l,0,(b[1]-a[1])/l]};vx=0;pede2()}
@@ -455,7 +464,7 @@ void main(){vec2 p=(q*2.-1.)*t;vec3 d=F+R*p.x+U*p.y;vec3 c=le(a,d+G*m*.55);if(m>
  // planta pequena no canto: onde estou e para onde olho
  const S='http://www.w3.org/2000/svg',mp=$('#mapa');for(const c of[[.07,.25,2.83,4.25],[2.97,.25,5.18,4.75],[5.32,.1,7.73,5.65],[1.97,4.4,3.8,7.5],[3.8,6.3,6.05,7.5],[6.17,5.8,7.73,8.1],[4.55,7.65,7.73,13.4],[4.55,13.4,8.83,14.38],[7.93,11.1,8.83,13.4]]){const q=document.createElementNS(S,'rect');for(const[k,v]of[['x',c[0]],['y',c[1]],['width',c[2]-c[0]],['height',c[3]-c[1]],['fill','#3d555d']])q.setAttribute(k,v);mp.append(q)}
  const eu=document.createElementNS(S,'path');eu.id='eu';eu.setAttribute('d','M0 0L-1.3 -2A2.4 2.4 0 0 1 1.3 -2Z');eu.setAttribute('fill','#d6a46888');mp.append(eu);for(const id in N){const c=document.createElementNS(S,'circle');c.setAttribute('cx',N[id].p[0]);c.setAttribute('cy',N[id].p[1]);c.setAttribute('r',.27);c.dataset.id=id;mp.append(c)}
- addEventListener('resize',pede2);setTimeout(()=>carrega('sala').catch(()=>{}),2500);return{abre,vai,tecla,estado:()=>({onde,yaw,pitch,salto:!!salto,memoria:Object.keys(tex).length})}})();
+ addEventListener('resize',pede2);if(PREVIAS.sala)(async()=>{for(const id of['sala',...Object.keys(N).filter(k=>k!=='sala')])await leve(id).catch(()=>{});if(modo!=='passear')carrega('sala').catch(()=>{})})();return{abre,vai,tecla,estado:()=>({onde,yaw,pitch,salto:!!salto,memoria:Object.keys(tex).length,nitida:!!tex[onde]})}})();
 </script>
 </body>
 </html>
